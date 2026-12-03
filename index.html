@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ngân hàng giá & Nguồn cung</title>
+<meta name="description" content="Ứng dụng quản lý ngân hàng giá vật liệu, nhà cung cấp và cảnh báo biến động giá – Ngô Nguyên Đạo">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#F3F6F9;--card:#FFFFFF;--ink:#0F1E2E;--mute:#5B6B7C;--line:#DCE3EA;--navy:#12355B;--teal:#1F8A8A;--teal2:#E3F2F1;--amber:#E0A100;--amber2:#FFF5D6;--red:#C2412D;--red2:#FCE9E5;--green:#2E8B57;--green2:#E4F4EA;--shadow:0 1px 2px rgba(18,53,91,.06),0 6px 20px rgba(18,53,91,.06);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1520;--card:#132233;--ink:#E6EDF3;--mute:#93A4B5;--line:#24374B;--navy:#8CC0F0;--teal:#4CC2BC;--teal2:#123A3B;--amber:#F2BE3A;--amber2:#3A3014;--red:#F07C67;--red2:#3D1E19;--green:#5FCB8E;--green2:#14321F;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C1520;--card:#132233;--ink:#E6EDF3;--mute:#93A4B5;--line:#24374B;--navy:#8CC0F0;--teal:#4CC2BC;--teal2:#123A3B;--amber:#F2BE3A;--amber2:#3A3014;--red:#F07C67;--red2:#3D1E19;--green:#5FCB8E;--green2:#14321F;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(120deg,#12355B,#1F6F7A);color:#fff;padding-block:18px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.logo{width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.brand h1{font-size:19px;margin:0;font-weight:800;letter-spacing:.2px;text-wrap:balance}
+.brand p{margin:0;font-size:12.5px;opacity:.85}
+.hbtn{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;transition:transform .12s,background .15s}
+button:active{transform:scale(.97)}
+.hbtn button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.hbtn button:hover{background:rgba(255,255,255,.22)}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+button.warn{color:var(--red)}
+svg.i{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs{display:flex;gap:4px;margin-top:16px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{background:transparent;border:0;color:rgba(255,255,255,.78);border-radius:10px 10px 0 0;padding:10px 14px;white-space:nowrap}
+nav.tabs button.on{background:var(--bg);color:var(--ink)}
+main{padding-block:18px 90px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section.view{display:none;animation:fade .25s ease}
+section.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px;min-width:0}
+.card h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:8px;color:var(--navy)}
+.card h2 svg{color:var(--teal)}
+.sub{color:var(--mute);font-size:12.5px;margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);border-top:3px solid var(--teal)}
+.kpi b{display:block;font-size:24px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--mute)}
+.kpi.a{border-top-color:var(--amber)}.kpi.r{border-top-color:var(--red)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.grid2>*{min-width:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:0;border-color:var(--teal)}
+.search{flex:1 1 220px;position:relative}
+.search input{width:100%;padding-left:34px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:var(--teal2);color:var(--navy);text-align:left;font-weight:700;padding:9px 10px;white-space:nowrap;position:sticky;top:0}
+td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+tr:hover td{background:color-mix(in srgb,var(--teal2) 40%,transparent)}
+td:first-child{white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td small{color:var(--mute);display:block}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.g{background:var(--green2);color:var(--green)}.y{background:var(--amber2);color:#9A6B00}.r{background:var(--red2);color:var(--red)}.b{background:var(--teal2);color:var(--teal)}.m{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+:root[data-theme="dark"] .y{color:var(--amber)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .y{color:var(--amber)}}
+a{color:var(--teal);text-underline-offset:2px}
+.rowbtn{padding:4px 7px;border-radius:7px}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:150px 1fr 74px;gap:10px;align-items:center;font-size:13px}
+.bar .t{height:14px;background:var(--bg);border-radius:7px;position:relative;overflow:hidden}
+.bar .t i{position:absolute;inset:0 auto 0 0;border-radius:7px}
+.bar .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.note{font-size:12px;color:var(--mute)}
+.box{border-left:3px solid var(--teal);background:var(--teal2);border-radius:8px;padding:10px 12px;font-size:13px;margin:10px 0}
+.box.y{border-left-color:var(--amber);background:var(--amber2);color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute);font-weight:600}
+.res{font-size:22px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.steps li{counter-increment:s;padding-left:34px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.road{display:grid;gap:10px}
+.road div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.road b{color:var(--navy)}
+dialog{border:0;border-radius:16px;padding:0;max-width:680px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,20,30,.5)}
+dialog .hd{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700;color:var(--navy)}
+dialog .bd{padding:16px;max-height:70vh;overflow:auto}
+dialog .ft{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px);background:var(--navy);color:var(--card);padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;font-weight:600;z-index:20;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+footer{text-align:center;color:var(--mute);font-size:12px;padding:10px 16px 30px}
+.score{display:grid;grid-template-columns:1fr 70px 90px;gap:8px;align-items:center;margin-bottom:6px;font-size:13px}
+textarea{width:100%;min-height:120px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+@media (max-width:640px){.bar{grid-template-columns:105px 1fr 62px;font-size:12px}.brand h1{font-size:16px}.hbtn button span{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div class="brand">
+    <div class="logo"><svg class="i" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></div>
+    <div><h1>Ngân hàng giá & Nguồn cung</h1><p>Quản lý giá vật liệu, nhà cung cấp, cảnh báo biến động · <span id="ver"></span></p></div>
+   </div>
+   <div class="hbtn">
+    <button id="bExp" title="Xuất Excel"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span>Xuất Excel</span></button>
+    <button id="bImp" title="Nhập Excel"><svg class="i" viewBox="0 0 24 24"><path d="M12 21V9M7 14l5-5 5 5M4 3h16"/></svg><span>Nhập Excel</span></button>
+    <button id="bTheme" title="Sáng / tối"><svg class="i" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
+    <input type="file" id="fImp" accept=".xlsx,.xls,.csv" hidden>
+   </div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+ </div>
+</header>
+<main><div class="wrap">
+
+<section class="view" id="v-home">
+ <div class="kpis" id="kpis"></div>
+ <div class="grid2">
+  <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>Chỉ số giá vật liệu quý III/2026, TP.HCM</h2>
+   <p class="sub">Gốc bình quân năm 2025 = 100. Màu theo ngưỡng cảnh báo đang đặt ở tab Cảnh báo.</p>
+   <div class="bars" id="homeBars"></div>
+   <div class="legend"><span><i style="background:var(--red)"></i>Vượt ngưỡng đỏ</span><span><i style="background:var(--amber)"></i>Vượt ngưỡng vàng</span><span><i style="background:var(--green)"></i>Bình thường</span></div>
+   <p class="note" id="idxSrc"></p>
+  </div>
+  <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Việc cần xử lý</h2>
+   <p class="sub">Tự sinh từ dữ liệu: dòng giá vượt dải, nhóm có chỉ số vượt ngưỡng, nhà cung cấp chưa đánh giá.</p>
+   <div id="todo"></div>
+  </div>
+ </div>
+ <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>Ứng dụng này làm gì</h2>
+  <ol class="steps">
+   <li><b>Ngân hàng giá:</b> mỗi dòng giá có mã, quy cách, nhà cung cấp, kỳ giá, loại nguồn và link chứng từ; tự tính dải giá cùng quy cách và đánh dấu dòng chênh cao.</li>
+   <li><b>Kiểm tra giá chào:</b> nhập giá nhà thầu chào, app so với dải giá đang hiệu lực và báo thấp bất thường hoặc vượt dải.</li>
+   <li><b>Cảnh báo biến động:</b> theo dõi chỉ số giá từng nhóm vật tư với ngưỡng riêng; tính lại ngân sách theo chỉ số.</li>
+   <li><b>Nhà cung cấp:</b> danh sách, trạng thái ASL/BSL, chấm điểm định kỳ theo trọng số; tham khảo số liệu tài chính công khai của nhà thầu.</li>
+   <li><b>Cập nhật:</b> nhập/xuất Excel, dán bảng do AI trích từ công bố giá; mọi sửa đổi ghi nhật ký.</li>
+  </ol>
+  <div class="box y">Dữ liệu mẫu lấy từ công bố giá công khai của Sở Xây dựng TP.HCM tháng 8/2026 và báo chí có ghi nguồn. Đây không phải dữ liệu nội bộ của Novaland. Dữ liệu anh/chị nhập chỉ lưu trên trình duyệt của máy đang dùng.</div>
+ </div>
+</section>
+
+<section class="view" id="v-bank">
+ <div class="card">
+  <h2><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Ngân hàng giá</h2>
+  <p class="sub">Giá chưa VAT. "Chênh" là mức cao hơn giá thấp nhất cùng mã so sánh (chỉ tính dòng đang hiệu lực). Vàng ≥ 5%, đỏ ≥ 20%.</p>
+  <div class="tools">
+   <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Tìm mã, tên, nhà cung cấp (gõ không dấu được)"></div>
+   <select id="fGrp"></select>
+   <select id="fSt"><option value="">Mọi trạng thái</option><option>Hiệu lực</option><option>Đã thay thế</option></select>
+   <button class="pri" id="bAdd"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Thêm dòng giá</button>
+  </div>
+  <div class="tbl"><table id="tBank"></table></div>
+  <p class="note" id="bankCount"></p>
+ </div>
+</section>
+
+<section class="view" id="v-check">
+ <div class="grid2">
+  <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Kiểm tra một giá chào</h2>
+   <p class="sub">Chọn vật tư theo mã so sánh, nhập đơn giá nhà thầu/nhà cung cấp chào (chưa VAT, cùng đơn vị).</p>
+   <div class="form">
+    <label>Vật tư (mã so sánh)<select id="cKey"></select></label>
+    <label>Giá chào (đồng)<input id="cPrice" inputmode="numeric" placeholder="VD: 1.620.000"></label>
+   </div>
+   <div id="cRes" style="margin-top:12px"></div>
+  </div>
+  <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Kiểm tra cả bảng chào giá</h2>
+   <p class="sub">Dán mỗi dòng: <b>mã so sánh; giá chào</b>. Ví dụ dòng đầu đã điền sẵn.</p>
+   <textarea id="cBatch">BT-M300; 1.620.000
+XM-PCB40; 1.450.000
+TH-D10; 18.200.000
+CA-BT; 480.000</textarea>
+   <div class="tools" style="margin-top:8px"><button class="pri" id="bBatch">Kiểm tra</button></div>
+   <div class="tbl"><table id="tBatch"></table></div>
+  </div>
+ </div>
+ <div class="card"><h2>Cách app phán đoán</h2>
+  <ul style="margin:0;padding-left:18px">
+   <li>Dải giá = giá thấp nhất đến cao nhất trong ngân hàng giá cùng mã so sánh, chỉ lấy dòng "Hiệu lực".</li>
+   <li>Thấp hơn giá thấp nhất từ 10% trở lên: <span class="pill r">Thấp bất thường</span>, cần hỏi lại quy cách, nguồn gốc, điều kiện giao.</li>
+   <li>Nằm trong dải: <span class="pill g">Trong dải</span>. Cao hơn giá cao nhất: <span class="pill y">Vượt dải</span> (≥ 10% thì <span class="pill r">Vượt dải cao</span>).</li>
+   <li>Ngưỡng 10% là mặc định để minh họa; khi dùng thật đặt theo quy chế của chủ đầu tư.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="view" id="v-alert">
+ <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>Chỉ số giá theo tháng và ngưỡng cảnh báo</h2>
+  <p class="sub">Ngưỡng đặt riêng cho từng nhóm (mặc định đỏ 120, vàng 110). Sửa trực tiếp ô ngưỡng hoặc thêm chỉ số tháng mới khi Sở XD công bố.</p>
+  <div class="tools"><label class="note">Ngưỡng đỏ mặc định <input id="thR" type="number" style="width:80px"></label><label class="note">Ngưỡng vàng mặc định <input id="thY" type="number" style="width:80px"></label><button id="bThApply">Áp cho mọi nhóm</button></div>
+  <div class="tbl"><table id="tIdx"></table></div>
+  <p class="note" id="idxSrc2"></p>
+ </div>
+ <div class="grid2">
+  <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 20V9"/></svg>Cập nhật ngân sách theo chỉ số</h2>
+   <p class="sub">Ngân sách mới = ngân sách gốc × chỉ số hiện tại ÷ chỉ số tại thời điểm lập.</p>
+   <div class="form">
+    <label>Ngân sách gốc (đồng)<input id="bgBase" inputmode="numeric"></label>
+    <label>Chỉ số lúc lập ngân sách<input id="bgI0" type="number" step="0.01"></label>
+    <label>Chỉ số áp dụng<select id="bgI1"></select></label>
+   </div>
+   <div style="margin-top:12px"><div class="note">Ngân sách cập nhật</div><div class="res" id="bgRes"></div><div class="note" id="bgDiff"></div></div>
+  </div>
+  <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Dòng giá có giá trước – sau</h2>
+   <p class="sub">So dòng "Đã thay thế" với dòng thay nó (cùng mã so sánh, cùng nhà cung cấp).</p>
+   <div id="chg"></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="v-ncc">
+ <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Danh sách nhà cung cấp</h2>
+  <p class="sub">Tự lấy từ ngân hàng giá. Chưa có điểm nghĩa là chưa đánh giá: app không tự đặt điểm. Bấm "Chấm điểm" để đánh giá theo tiêu chí có trọng số.</p>
+  <div class="tools"><div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qN" placeholder="Tìm nhà cung cấp"></div><select id="fNst"><option value="">Mọi trạng thái</option><option>Đang xét</option><option>ASL</option><option>Chiến lược</option><option>BSL</option></select></div>
+  <div class="tbl"><table id="tNcc"></table></div>
+ </div>
+ <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17V9M13 17V5M18 17v-6"/></svg>Nhà thầu: số liệu tài chính công khai quý III/2026</h2>
+  <p class="sub">Đọc từ báo chí có ghi nguồn; tỷ lệ do app tính. Dùng để sàng lọc ban đầu, không thay thế báo cáo tài chính kiểm toán.</p>
+  <div class="tbl"><table id="tCt"></table></div>
+ </div>
+</section>
+
+<section class="view" id="v-upd">
+ <div class="grid2">
+  <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/></svg>Mẫu lệnh AI trích bảng giá</h2>
+   <p class="sub">Dùng với công cụ AI được tập đoàn cấp. Gửi kèm file PDF công bố giá hoặc báo giá; AI trả về bảng đúng cột để dán vào ô bên cạnh. Không đưa giá chào thầu, giá trần lên công cụ AI công cộng.</p>
+   <textarea id="aiPrompt" readonly style="min-height:200px"></textarea>
+   <div class="tools" style="margin-top:8px"><button class="pri" id="bCopy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Chép lệnh</button></div>
+  </div>
+  <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 2h6v4H9z"/></svg>Dán bảng giá vào ngân hàng giá</h2>
+   <p class="sub">Mỗi dòng một vật tư, các cột ngăn bằng dấu chấm phẩy theo đúng thứ tự trong mẫu lệnh. App kiểm tra từng dòng trước khi thêm.</p>
+   <textarea id="paste" placeholder="Mã;Mã so sánh;Nhóm;Tên;Quy cách;ĐVT;Nhà cung cấp;Đơn giá;Điều kiện giao;Kỳ giá;Loại nguồn;Nguồn;Link"></textarea>
+   <div class="tools" style="margin-top:8px"><button class="pri" id="bPaste">Kiểm tra và thêm</button></div>
+   <div id="pasteRes" class="note"></div>
+  </div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M12 8v4l3 3M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Nhật ký thay đổi</h2>
+   <p class="sub">Ghi lại mọi lần thêm, sửa, xóa, nhập dữ liệu trên máy này.</p>
+   <div id="log" style="max-height:300px;overflow:auto"></div>
+   <div class="tools" style="margin-top:10px"><button id="bBackup">Sao lưu (JSON)</button><button id="bRestoreF">Khôi phục từ sao lưu</button><button class="warn" id="bReset">Về dữ liệu gốc</button><input type="file" id="fJson" accept=".json" hidden></div>
+  </div>
+  <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>Lộ trình nâng cấp</h2>
+   <div class="road" id="road"></div>
+  </div>
+ </div>
+ <div class="card"><h2><svg class="i" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Nguồn dữ liệu</h2>
+  <ol id="srcList" style="margin:0;padding-left:20px;font-size:13px"></ol>
+ </div>
+</section>
+
+</div></main>
+<footer>Ngô Nguyên Đạo · ngonguyendao1980@gmail.com · Bản <span id="ver2"></span> · Ứng dụng mẫu kèm hồ sơ ứng tuyển, nâng cấp dần theo nhu cầu thực tế</footer>
+
+<dialog id="dlg"><div class="hd" id="dlgT"></div><div class="bd" id="dlgB"></div><div class="ft" id="dlgF"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const SEED={"rows": [{"code": "BT-M300-01", "key": "BT-M300", "grp": "Bê tông thương phẩm", "name": "Bê tông trộn sẵn M300 (B22,5)", "spec": "Độ sụt 100±20, R28", "unit": "m³", "ncc": "CTCP SX-TM&XD Việt Hàn", "price": 1592593, "cond": "Xe bồn, khu vực TP.HCM", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 12 – Giá bê tông thương phẩm TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-12.signed.pdf", "vat": "Chưa VAT"}, {"code": "BT-M300-02", "key": "BT-M300", "grp": "Bê tông thương phẩm", "name": "Bê tông trộn sẵn M300", "spec": "Độ sụt S100±20, R28", "unit": "m³", "ncc": "CTCP Bê tông và Xây lắp HODECO", "price": 1564074, "cond": "Tại công trình, chưa gồm bơm, thí nghiệm", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 12 – Giá bê tông thương phẩm TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-12.signed.pdf", "vat": "Chưa VAT"}, {"code": "BT-M200-01", "key": "BT-M200", "grp": "Bê tông thương phẩm", "name": "Bê tông trộn sẵn M200 (B15)", "spec": "Độ sụt 100±20, R28", "unit": "m³", "ncc": "CTCP SX-TM&XD Việt Hàn", "price": 1490741, "cond": "Xe bồn, khu vực TP.HCM", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 12 – Giá bê tông thương phẩm TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-12.signed.pdf", "vat": "Chưa VAT"}, {"code": "BT-M200-02", "key": "BT-M200", "grp": "Bê tông thương phẩm", "name": "Bê tông trộn sẵn M200", "spec": "Độ sụt S100±20, R28", "unit": "m³", "ncc": "CTCP Bê tông và Xây lắp HODECO", "price": 1484074, "cond": "Tại công trình, chưa gồm bơm, thí nghiệm", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 12 – Giá bê tông thương phẩm TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-12.signed.pdf", "vat": "Chưa VAT"}, {"code": "XM-PCB40-01", "key": "XM-PCB40", "grp": "Xi măng", "name": "Xi măng PCB40 bao", "spec": "Bao 50 kg", "unit": "tấn", "ncc": "Cty TNHH MTV Xi măng Hạ Long (VICEM)", "price": 1509259, "cond": "Khu vực 1", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 2 – Giá xi măng TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-2.signed.pdf", "vat": "Chưa VAT"}, {"code": "XM-PCB40-02", "key": "XM-PCB40", "grp": "Xi măng", "name": "Xi măng hỗn hợp PCB40 bao", "spec": "Bao 50 kg", "unit": "tấn", "ncc": "Cty TNHH Siam City Cement (VN)", "price": 1551251, "cond": "Chưa ghi điều kiện giao", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 2 – Giá xi măng TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-2.signed.pdf", "vat": "Chưa VAT"}, {"code": "XM-PCB40-03", "key": "XM-PCB40", "grp": "Xi măng", "name": "Xi măng Poóc lăng hỗn hợp PCB40", "spec": "Bao 50 kg", "unit": "tấn", "ncc": "CN phía Nam, CTCP Xi măng Cẩm Phả", "price": 1666667, "cond": "Chưa ghi điều kiện giao", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 2 – Giá xi măng TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-2.signed.pdf", "vat": "Chưa VAT"}, {"code": "XM-PCB40-04", "key": "XM-PCB40", "grp": "Xi măng", "name": "Xi măng Poóc lăng hỗn hợp PCB40", "spec": "Bao 50 kg (94.062 đồng/bao)", "unit": "tấn", "ncc": "Cty TNHH KD Tiếp thị XM FICO-YTL", "price": 1881240, "cond": "Đã gồm vận chuyển", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 2 – Giá xi măng TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-2.signed.pdf", "vat": "Chưa VAT"}, {"code": "TH-D10-01", "key": "TH-D10", "grp": "Thép xây dựng", "name": "Thép thanh vằn D10", "spec": "D10, phụ lục chưa ghi rõ mác thép", "unit": "tấn", "ncc": "Cty TNHH MTV Thép Miền Nam – VNSTEEL", "price": 15360000, "cond": "Đã trừ chiết khấu sản lượng tháng", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 1 – Giá thép xây dựng TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-1.signed-1.pdf", "vat": "Chưa VAT"}, {"code": "TH-D10-02", "key": "TH-D10", "grp": "Thép xây dựng", "name": "Thép thanh vằn CB300-V", "spec": "D10", "unit": "tấn", "ncc": "Cty TNHH Thép Vina Kyoei", "price": 17000000, "cond": "Giao trên phương tiện bên mua", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 1 – Giá thép xây dựng TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-1.signed-1.pdf", "vat": "Chưa VAT"}, {"code": "TH-D12-02", "key": "TH-D12", "grp": "Thép xây dựng", "name": "Thép thanh vằn CB300-V", "spec": "D12–D25", "unit": "tấn", "ncc": "Cty TNHH Thép Vina Kyoei", "price": 16800000, "cond": "Giao trên phương tiện bên mua", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 1 – Giá thép xây dựng TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-1.signed-1.pdf", "vat": "Chưa VAT"}, {"code": "DA-12-01", "key": "DA-12", "grp": "Đá xây dựng", "name": "Đá 1x2", "spec": "10–40 mm", "unit": "m³", "ncc": "Cty TNHH SX TM&DV Tân Tân Mỹ", "price": 405000, "cond": "Giá tại mỏ Tân Mỹ A", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 8 – Giá đá xây dựng TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/pHU-LUC-8.signed.pdf", "vat": "Chưa VAT"}, {"code": "DA-12-BQ", "key": "DA-12", "grp": "Đá xây dựng", "name": "Đá 1x2 – giá bình quân khu vực", "spec": "", "unit": "m³", "ncc": "Giá bình quân khu vực", "price": 708500, "cond": "Bình quân khu vực", "period": "08/2026", "kind": "Bình quân công bố", "status": "Hiệu lực", "src": "Phụ lục 8 – Giá đá xây dựng TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/pHU-LUC-8.signed.pdf", "vat": "Chưa VAT"}, {"code": "CA-BT-01", "key": "CA-BT", "grp": "Cát xây dựng", "name": "Cát tự nhiên (bê tông, vữa)", "spec": "Modul 2,0–3,3", "unit": "m³", "ncc": "Cty TNHH MTV KT XD Bảo Châu", "price": 263000, "cond": "Giao tại mỏ", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 9 – Giá cát xây dựng TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-9.signed.pdf", "vat": "Chưa VAT"}, {"code": "CA-BT-02", "key": "CA-BT", "grp": "Cát xây dựng", "name": "Cát thô (bê tông, vữa)", "spec": "Modul 2–3,3", "unit": "m³", "ncc": "CTCP ĐT BĐS & KS Đông Tiến", "price": 350000, "cond": "Tại mỏ, thanh toán sau", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 9 – Giá cát xây dựng TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-9.signed.pdf", "vat": "Chưa VAT"}, {"code": "CA-BT-BQ", "key": "CA-BT", "grp": "Cát xây dựng", "name": "Cát bê tông – giá bình quân khu vực", "spec": "", "unit": "m³", "ncc": "Giá bình quân khu vực", "price": 500778, "cond": "Bình quân khu vực", "period": "08/2026", "kind": "Bình quân công bố", "status": "Hiệu lực", "src": "Phụ lục 9 – Giá cát xây dựng TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-9.signed.pdf", "vat": "Chưa VAT"}, {"code": "GA-4L-01", "key": "GA-4L", "grp": "Gạch xây không nung", "name": "Gạch ống 4 lỗ M7,5", "spec": "180x80x80 mm", "unit": "viên", "ncc": "CTCP Vật liệu Xanh Đại Dũng", "price": 1825, "cond": "Chưa gồm vận chuyển", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 6 – Giá gạch xây không nung TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-6.signed.pdf", "vat": "Chưa VAT"}, {"code": "GA-4L-02", "key": "GA-4L", "grp": "Gạch xây không nung", "name": "Gạch bê tông rỗng 4 lỗ M7,5", "spec": "180x80x80 mm", "unit": "viên", "ncc": "CTCP VL&XD Bình Dương – NM Long Nguyên", "price": 1153, "cond": "Giá xuất tại nhà máy", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 6 – Giá gạch xây không nung TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-6.signed.pdf", "vat": "Chưa VAT"}, {"code": "BTN-C125-01", "key": "BTN-C125", "grp": "Bê tông nhựa", "name": "Bê tông nhựa nóng C12,5", "spec": "", "unit": "tấn", "ncc": "CTCP Đầu tư XD TM SIC", "price": 1494000, "cond": "Giao tại trạm (Đồng Nai), theo TB 32431", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Đã thay thế", "src": "Phụ lục 10 – Giá bê tông nhựa TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-10.signed.pdf", "vat": "Chưa VAT"}, {"code": "BTN-C125-01R", "key": "BTN-C125", "grp": "Bê tông nhựa", "name": "Bê tông nhựa nóng C12,5 – sau điều chỉnh", "spec": "", "unit": "tấn", "ncc": "CTCP Đầu tư XD TM SIC", "price": 1670000, "cond": "Theo TB 32943 ngày 14/09/2026", "period": "08/2026", "kind": "Công bố điều chỉnh", "status": "Hiệu lực", "src": "Thư viện Nhà đất – Điều chỉnh giá theo Thông báo 32943/TB-SXD-KTVLXD ngày 14/09/2026 (18/09/2026)", "url": "https://thuviennhadat.vn/cam-nang-nha-dat/dieu-chinh-bang-gia-vat-lieu-xay-dung-tphcm-thang-8-2026-theo-thong-bao-32943-tb-sxd-ktvlxd-747449.html", "vat": "Chưa VAT"}, {"code": "BTN-C125-02", "key": "BTN-C125", "grp": "Bê tông nhựa", "name": "Bê tông nhựa nóng C12,5", "spec": "", "unit": "tấn", "ncc": "Cty TNHH XD Cầu Đường Tấn Lộc", "price": 1730000, "cond": "Giao tại trạm Châu Pha", "period": "08/2026", "kind": "Công bố giá Sở XD", "status": "Hiệu lực", "src": "Phụ lục 10 – Giá bê tông nhựa TP.HCM tháng 8/2026", "url": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-10.signed.pdf", "vat": "Chưa VAT"}], "idx": [{"name": "Vật tư điện", "t7": 142.06, "t8": 142.06, "t9": 142.06, "q3": 142.06}, {"name": "Cọc bê tông", "t7": 131.31, "t8": 131.31, "t9": 131.31, "q3": 131.31}, {"name": "Nhựa đường", "t7": 121.72, "t8": 123.53, "t9": 131.91, "q3": 125.72}, {"name": "Đá xây dựng", "t7": 119.35, "t8": 123.06, "t9": 124.32, "q3": 122.24}, {"name": "Vật tư nước", "t7": 120.19, "t8": 120.19, "t9": 120.19, "q3": 120.19}, {"name": "Cát xây dựng", "t7": 110.66, "t8": 108.28, "t9": 113.05, "q3": 110.66}, {"name": "Thép xây dựng", "t7": 110.58, "t8": 107.28, "t9": 107.99, "q3": 108.62}, {"name": "Sơn", "t7": 104.21, "t8": 104.21, "t9": 104.21, "q3": 104.21}, {"name": "Xi măng", "t7": 103.63, "t8": 103.63, "t9": 103.63, "q3": 103.63}, {"name": "Gạch xây", "t7": 102.99, "t8": 102.99, "t9": 102.99, "q3": 102.99}, {"name": "Bê tông thương phẩm", "t7": 100.84, "t8": 100.84, "t9": 100.84, "q3": 100.84}, {"name": "Gạch ốp lát", "t7": 100.0, "t8": 100.0, "t9": 100.0, "q3": 100.0}, {"name": "Gỗ xây dựng", "t7": 100.0, "t8": 100.0, "t9": 100.0, "q3": 100.0}, {"name": "Kính", "t7": 100.0, "t8": 100.0, "t9": 100.0, "q3": 100.0}], "nhao": 108.52, "idxsrc": {"l": "Sở Xây dựng TP.HCM – Chỉ số giá xây dựng tháng 7, 8, 9 và quý III/2026, gốc 2025 (QĐ ký 15/10/2026)", "u": "https://cdn.thuvienphapluat.vn/uploads/tintuc/2026/11/16/chi-so-gia-xay-dung-thang-7-8-9-va-quy-3-2026-tphcm.pdf"}, "ct": [{"name": "Coteccons (CTD)", "rev": 11268.5, "gp": 561.7, "np": 305.4, "debt": 7998.6, "cash": 9627.6, "rec": 18000, "ta": 41026, "eq": null, "backlog": 77100, "srcl": "VnBusiness – Coteccons quý I niên độ 2027 (03/11/2026)", "url": "https://vnbusiness.vn/doanh-thu-vuot-11200-ty-dong-coteccons-van-phai-doi-mat-ap-luc-dong-tien.html"}, {"name": "FECON (FCN)", "rev": 1858, "gp": null, "gm": 17.29, "np": 102, "debt": 4409, "cash": 771, "rec": 4476, "ta": 11701, "eq": 3529, "backlog": null, "srcl": "Người Quan sát – FECON báo lãi quý III/2026", "url": "https://nguoiquansat.vn/fecon-fcn-bao-lai-quy-iii-2026-tang-hon-500-325639.html"}, {"name": "Hòa Bình (HBC)", "rev": 1476.41, "gp": 109.08, "np": 12.76, "debt": 3931.4, "cash": null, "rec": 10998.4, "ta": 17231.6, "eq": null, "de": 193.3, "accloss": 2011.2, "backlog": null, "srcl": "Doanh nhân Pháp luật – Xây dựng Hòa Bình quý III/2026 (01/11/2026)", "url": "https://doanhnhan.baophapluat.vn/xay-dung-hoa-binh-hbc-loi-nhuan-boc-hoi-93-trong-quy-iii-lo-luy-ke-vuot-moc-2-000-ty-dong.html"}], "src": {"jd": {"l": "123job – Novaland tuyển Chuyên gia Nguồn cung và Ngân hàng giá (hết hạn 17/02/2026)", "u": "https://123job.vn/viec-lam/chuyen-gia-nguon-cung-va-ngan-hang-gia-LqkEMM3w93"}, "jd2": {"l": "123job – Novaland tuyển Chuyên gia Ngân sách và Hồ sơ mời thầu (hết hạn 01/03/2026)", "u": "https://123job.vn/viec-lam/chuyen-gia-ngan-sach-va-ho-so-moi-thau-P9YVpkyyra"}, "sgt": {"l": "Kinh tế Sài Gòn (Stockbiz đăng lại) – Phó TGĐ Novaland: biến động giá vật liệu thúc đẩy cách mạng quản trị và công nghệ (18/06/2026)", "u": "https://stockbiz.vn/tin-tuc/nvl-pho-tong-giam-doc-novaland-bien-dong-gia-vat-lieu-thuc-day-cuoc-cach-mang-quan-tri-va-cong-nghe/40524401"}, "cafef": {"l": "CafeF – Aqua City đồng loạt tăng tốc (29/10/2026)", "u": "https://cafef.vn/aqua-city-dong-loat-tang-toc-he-lo-chuyen-bien-moi-cua-novaland-188261029123406302.chn"}, "tp": {"l": "Tiền Phong – Đối tác tài chính và nhà thầu chiến lược cùng Novaland (19/08/2026)", "u": "https://tienphong.vn/doi-tac-tai-chinh-va-cac-nha-thau-chien-luoc-cung-novaland-quyet-tam-day-manh-hoan-thien-aqua-city-post1869183.tpo"}, "nig": {"l": "Doanh nhân Pháp luật – Đối tác quốc tế liên tiếp khởi công các gói thầu lớn tại Aqua City (28/08/2026)", "u": "https://doanhnhan.baophapluat.vn/doi-tac-quoc-te-lien-tiep-khoi-cong-cac-goi-thau-lon-tai-aqua-city.html"}, "cio": {"l": "CIO Vietnam – NovaGroup tuyển vị trí Technology, Data & AI (29/06/2026)", "u": "https://knexus.ciovn.org/p/novagroup-rebuild-technology-team"}, "fpt": {"l": "FPT – FPT ký kết hợp tác toàn diện với NovaGroup (08/12/2025)", "u": "https://fpt.com/vi/tin-tuc/fpt-ky-ket-hop-tac-toan-dien-voi-novagroup-de-day-nhanh-chuyen-doi-so"}, "fpt2": {"l": "Công nghệ và Đời sống – FPT và NovaGroup hợp tác toàn diện, xây dựng hệ sinh thái AI (09/12/2025)", "u": "https://congnghevadoisong.vn/fpt-va-novagroup-hop-tac-toan-dien-tien-phong-xay-dung-he-sinh-thai-ai-tai-viet-nam-d81290.html"}, "vne": {"l": "VnEconomy – Cuộc cách mạng đấu thầu thông minh: khi AI và dữ liệu có thể quyết định ai thắng thầu (24/12/2025)", "u": "https://vneconomy.vn/techconnect/cuoc-cach-mang-dau-thau-thong-minh-khi-ai-va-du-lieu-co-the-quyet-dinh-ai-thang-thau.htm"}, "bdtn": {"l": "Báo Đấu thầu – NovaGroup tuyển dụng quy mô lớn qua hội thảo nhân tài (10/04/2026)", "u": "https://baodauthau.vn/novagroup-tuyen-dung-quy-mo-lon-qua-hoi-thao-nhan-tai-chuan-bi-nguon-luc-cho-giai-doan-tang-toc-post196952.html"}, "tb": {"l": "Sở Xây dựng TP.HCM – Thông báo 32431/TB-SXD-KTVLXD công bố giá VLXD tháng 8/2026 (bản đăng tại Viện Kinh tế xây dựng)", "u": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/32431-Thong-bao-THANG-8.signed.signed.signed.pdf"}, "pl1": {"l": "Phụ lục 1 – Giá thép xây dựng TP.HCM tháng 8/2026", "u": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-1.signed-1.pdf"}, "pl2": {"l": "Phụ lục 2 – Giá xi măng TP.HCM tháng 8/2026", "u": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-2.signed.pdf"}, "pl6": {"l": "Phụ lục 6 – Giá gạch xây không nung TP.HCM tháng 8/2026", "u": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-6.signed.pdf"}, "pl8": {"l": "Phụ lục 8 – Giá đá xây dựng TP.HCM tháng 8/2026", "u": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/pHU-LUC-8.signed.pdf"}, "pl9": {"l": "Phụ lục 9 – Giá cát xây dựng TP.HCM tháng 8/2026", "u": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-9.signed.pdf"}, "pl10": {"l": "Phụ lục 10 – Giá bê tông nhựa TP.HCM tháng 8/2026", "u": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-10.signed.pdf"}, "pl12": {"l": "Phụ lục 12 – Giá bê tông thương phẩm TP.HCM tháng 8/2026", "u": "https://kinhtexaydung.gov.vn/wp-content/uploads/2026/09/Phu-luc-12.signed.pdf"}, "adj": {"l": "Thư viện Nhà đất – Điều chỉnh giá theo Thông báo 32943/TB-SXD-KTVLXD ngày 14/09/2026 (18/09/2026)", "u": "https://thuviennhadat.vn/cam-nang-nha-dat/dieu-chinh-bang-gia-vat-lieu-xay-dung-tphcm-thang-8-2026-theo-thong-bao-32943-tb-sxd-ktvlxd-747449.html"}, "idx": {"l": "Sở Xây dựng TP.HCM – Chỉ số giá xây dựng tháng 7, 8, 9 và quý III/2026, gốc 2025 (QĐ ký 15/10/2026)", "u": "https://cdn.thuvienphapluat.vn/uploads/tintuc/2026/11/16/chi-so-gia-xay-dung-thang-7-8-9-va-quy-3-2026-tphcm.pdf"}, "vnex": {"l": "VnExpress – Giá vật liệu xây dựng tăng mạnh (25/03/2026)", "u": "https://vnexpress.net/gia-vat-lieu-xay-dung-tang-manh-5054488.html"}, "cland": {"l": "CafeLand – Giá cát đá tăng tới 23%, xi măng +7% (07/04/2026)", "u": "https://cafeland.vn/tin-tuc/gia-cat-da-tang-toi-23-xi-mang-7-xay-nha-luc-nay-ton-them-bao-nhieu-tien-150344.html"}, "st1": {"l": "Báo Lâm Đồng – Giá thép hôm nay 12/1 (12/01/2026)", "u": "https://baolamdong.vn/gia-thep-hom-nay-121-the-gioi-giang-co-manh-gia-thep-noi-dia-giu-muc-13800-dongkg-417839.html"}, "st2": {"l": "VietnamBiz – Báo cáo thị trường thép quý II/2026 (19/08/2026)", "u": "https://mediacdn.vietnambiz.vn/1881912202208555/files/2026/08/19/bao-cao-thi-truong-thep-quy-ii-2026-final-20260819110930743.pdf"}, "st3": {"l": "Tuổi Trẻ – Giá thép lần đầu hạ nhiệt sau chuỗi ngày tăng cao (03/06/2026)", "u": "https://tuoitre.vn/gia-thep-lan-dau-ha-nhiet-sau-chuoi-ngay-tang-cao-20260603181200618.htm"}, "st4": {"l": "Index.vn – Giá thép hôm nay 02/11/2026", "u": "https://index.vn/tin-tuc/gia-thep-hom-nay-ngay-2-11-2026-ba-mien-on-dinh-thep-xay-dung-dao-dong-13-840-15-150-dong-kg"}, "ctd": {"l": "VnBusiness – Coteccons quý I niên độ 2027 (03/11/2026)", "u": "https://vnbusiness.vn/doanh-thu-vuot-11200-ty-dong-coteccons-van-phai-doi-mat-ap-luc-dong-tien.html"}, "hbc": {"l": "Doanh nhân Pháp luật – Xây dựng Hòa Bình quý III/2026 (01/11/2026)", "u": "https://doanhnhan.baophapluat.vn/xay-dung-hoa-binh-hbc-loi-nhuan-boc-hoi-93-trong-quy-iii-lo-luy-ke-vuot-moc-2-000-ty-dong.html"}, "fcn": {"l": "Người Quan sát – FECON báo lãi quý III/2026", "u": "https://nguoiquansat.vn/fecon-fcn-bao-lai-quy-iii-2026-tang-hon-500-325639.html"}, "nd206": {"l": "Báo Xây dựng – Quy định mới về quản lý chi phí đầu tư xây dựng, Nghị định 206/2026/NĐ-CP (15/06/2026)", "u": "https://baoxaydung.vn/quy-dinh-moi-ve-quan-ly-chi-phi-dau-tu-xay-dung-192260615191758886.htm"}, "tt36": {"l": "Công báo – Thông tư 36/2026/TT-BXD (26/06/2026)", "u": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/36-bxd.signed.pdf"}, "vov": {"l": "VOV – Bộ Xây dựng siết công bố giá vật liệu (09/07/2026)", "u": "https://vov.vn/kinh-te/bo-xay-dung-siet-cong-bo-gia-vat-lieu-yeu-cau-bam-sat-thi-truong-post1313725.vov"}, "l90": {"l": "Caselaw – Phạm vi áp dụng Luật Đấu thầu 2023 (01/06/2026)", "u": "https://caselaw.vn/bai-viet/pham-vi-ap-dung-cua-luat-dau-thau-2023-yeu-to-von-nha-nuoc-thuc-tien-doanh-nghiep-va-khuyen-nghi-cho-nha-thau-nuoc-ngoai"}, "nd212": {"l": "Báo Đấu thầu – Chứng chỉ hành nghề theo Nghị định 212/2026/NĐ-CP (02/07/2026)", "u": "https://baodauthau.vn/quy-dinh-ve-chung-chi-hanh-nghe-hoat-dong-xay-dung-tai-nghi-dinh-2122026nd-cp-nhung-diem-moi-tac-dong-den-lap-ho-so-moi-thau-post201929.html"}, "bdt19": {"l": "Báo Đấu thầu – Phúc Khang Corporation cất nóc tháp C dự án Diamond Lotus Riverside (22/01/2019)", "u": "https://baodauthau.vn/phuc-khang-corporation-cat-noc-thap-c-du-an-diamond-lotus-riverside-post65198.html"}, "bdtu": {"l": "Báo Đầu tư – Diamond Lotus Riverside được trao chứng nhận công trình xanh (24/11/2021)", "u": "https://baodautu.vn/batdongsan/du-an-diamond-lotus-riverside-duoc-trao-chung-nhan-cong-trinh-xanh-d156193.html"}, "cips": {"l": "CIPS – Procurement and Supply Cycle", "u": "https://1prd-dxp.cips.org/intelligence-hub/procurement/procurement-supply-cycle"}, "kral": {"l": "MindTools – The Kraljic Portfolio Purchasing Model", "u": "https://www.mindtools.com/a4xtspf/the-kraljic-portfolio-purchasing-model"}, "nsw": {"l": "NSW Government – Construction procurement guide: performance management", "u": "https://www.info.buy.nsw.gov.au/resources/construction/construction-procurement-guide-performance-management"}, "iso": {"l": "ISO – ISO 20400:2017 Sustainable procurement – Guidance", "u": "https://www.iso.org/standard/63026.html"}, "rics": {"l": "RICS – New Rules of Measurement (NRM)", "u": "https://www.rics.org/profession-standards/rics-standards-and-guidance/sector-standards/construction-standards/nrm"}, "aace": {"l": "Alberta Infrastructure – Estimates (tham chiếu phân cấp dự toán AACE)", "u": "https://www.alberta.ca/system/files/infra-tr-dt-series-19-estimates.pdf"}}};
+const VERSION='1.0 · 03/12/2026';
+const KEY='nhg_novaland_v1';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const vn=(x,d=0)=>x==null||isNaN(x)?'–':Number(x).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dec=s=>parseFloat(String(s||'').replace(',','.'));
+const num=s=>{if(typeof s==='number')return s;s=String(s||'').trim().replace(/\s/g,'');if(!s)return NaN;if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,]/g,'');return parseFloat(s)};
+const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toLocaleString('vi-VN');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)}
+
+let D;
+function fresh(){const rows=SEED.rows.map((r,i)=>({id:'r'+i,...r}));
+ const idx=SEED.idx.map(r=>({...r,thR:120,thY:110,extra:[]}));
+ const ncc={};rows.forEach(r=>{if(/bình quân/i.test(r.ncc))return;ncc[r.ncc]??={name:r.ncc,status:'Đang xét',score:null,crit:null,evalAt:null,note:''}});
+ return {rows,idx,ncc,log:[{t:today(),m:'Khởi tạo dữ liệu gốc: '+rows.length+' dòng giá, '+idx.length+' nhóm chỉ số'}],thR:120,thY:110,budget:{base:100000000000,i0:100,i1:'Công trình nhà ở'}}}
+function load(){try{const s=localStorage.getItem(KEY);if(s){D=JSON.parse(s);return}}catch(e){}D=fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function log(m){D.log.unshift({t:today(),m});D.log=D.log.slice(0,300);save()}
+
+const TABS=[['home','Tổng quan','<path d="M3 12l9-8 9 8M5 10v10h14V10"/>'],['bank','Ngân hàng giá','<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/>'],['check','Kiểm tra giá chào','<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'],['alert','Cảnh báo biến động','<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>'],['ncc','Nhà cung cấp','<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'],['upd','Cập nhật & AI','<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>']];
+function tabs(){$('#tabs').innerHTML=TABS.map(([k,l,p])=>`<button data-t="${k}"><svg class="i" viewBox="0 0 24 24">${p}</svg>${l}</button>`).join('');
+ $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t))}
+function show(k){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k));$$('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+k));try{localStorage.setItem(KEY+'_tab',k)}catch(e){};if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);window.scrollTo({top:0,behavior:'smooth'})}
+
+// ===== tính toán dải giá
+function ranges(){const m={};D.rows.filter(r=>r.status==='Hiệu lực'&&r.price>0).forEach(r=>{const x=m[r.key]??={min:Infinity,max:-Infinity,n:0,unit:r.unit,name:r.name,grp:r.grp};x.min=Math.min(x.min,r.price);x.max=Math.max(x.max,r.price);x.n++});return m}
+function lvlIdx(g,v){return v>=g.thR?'r':v>=g.thY?'y':'g'}
+function latest(g){const e=g.extra&&g.extra.length?g.extra[g.extra.length-1]:null;return e?{v:e.v,lab:e.lab}:{v:g.q3,lab:'Q3/2026'}}
+
+// ===== tổng quan
+function renderHome(){const R=ranges();let over=0;D.rows.forEach(r=>{const x=R[r.key];if(r.status==='Hiệu lực'&&x&&x.n>1&&r.price/x.min-1>=.2)over++});
+ const nRed=D.idx.filter(g=>lvlIdx(g,latest(g).v)==='r').length, nY=D.idx.filter(g=>lvlIdx(g,latest(g).v)==='y').length;
+ const nN=Object.keys(D.ncc).length, nNo=Object.values(D.ncc).filter(n=>n.score==null).length;
+ $('#kpis').innerHTML=`<div class="kpi"><b>${D.rows.length}</b><span>dòng giá · ${new Set(D.rows.map(r=>r.grp)).size} nhóm vật tư</span></div>
+ <div class="kpi"><b>${nN}</b><span>nhà cung cấp · ${nNo} chưa đánh giá</span></div>
+ <div class="kpi r"><b>${nRed}</b><span>nhóm chỉ số vượt ngưỡng đỏ</span></div>
+ <div class="kpi a"><b>${nY}</b><span>nhóm chỉ số vượt ngưỡng vàng</span></div>
+ <div class="kpi r"><b>${over}</b><span>dòng giá cao hơn giá thấp nhất cùng loại ≥ 20%</span></div>`;
+ const rows=[...D.idx].sort((a,b)=>latest(b).v-latest(a).v);
+ $('#homeBars').innerHTML=rows.map(g=>{const v=latest(g).v,l=lvlIdx(g,v),c=l==='r'?'var(--red)':l==='y'?'var(--amber)':'var(--green)';return `<div class="bar"><span>${esc(g.name)}</span><div class="t"><i style="width:${Math.min(100,Math.max(2,(v-95)/50*100))}%;background:${c}"></i></div><span class="v">${vn(v,2)}</span></div>`}).join('')+
+ `<div class="bar"><span><b>Công trình nhà ở</b></span><div class="t"><i style="width:${(SEED.nhao-95)/50*100}%;background:var(--navy)"></i></div><span class="v">${vn(SEED.nhao,2)}</span></div>`;
+ $('#idxSrc').innerHTML=`Nguồn: <a href="${SEED.idxsrc.u}" target="_blank" rel="noopener">${esc(SEED.idxsrc.l)}</a>`;
+ const todo=[];rows.filter(g=>lvlIdx(g,latest(g).v)==='r').forEach(g=>todo.push(['r',`${g.name}: chỉ số ${vn(latest(g).v,2)} vượt ngưỡng ${g.thR}. Rà các gói thầu đang chào giá nhóm này, cân nhắc điều khoản điều chỉnh giá.`]));
+ D.rows.forEach(r=>{const x=R[r.key];if(r.status==='Hiệu lực'&&x&&x.n>1){const p=r.price/x.min-1;if(p>=.2)todo.push(['y',`${r.code} – ${r.name}: cao hơn giá thấp nhất cùng loại ${vn(p*100,1)}%. Kiểm tra điều kiện giao hàng trước khi dùng làm giá chuẩn.`])}});
+ if(nNo)todo.push(['b',`${nNo} nhà cung cấp chưa có điểm đánh giá. Lên lịch đánh giá theo đợt.`]);
+ $('#todo').innerHTML=todo.slice(0,9).map(([c,t])=>`<div class="box ${c==='r'?'y':''}" style="${c==='r'?'border-left-color:var(--red);background:var(--red2)':''}">${esc(t)}</div>`).join('')+(todo.length>9?`<p class="note">và ${todo.length-9} việc khác.</p>`:'')}
+
+// ===== ngân hàng giá
+function renderBank(){const q=fold($('#q').value),g=$('#fGrp').value,st=$('#fSt').value,R=ranges();
+ const list=D.rows.filter(r=>(!g||r.grp===g)&&(!st||r.status===st)&&(!q||fold([r.code,r.key,r.name,r.spec,r.ncc,r.grp].join(' ')).includes(q)));
+ $('#tBank').innerHTML=`<thead><tr><th>Mã</th><th>Vật tư · quy cách</th><th>ĐVT</th><th>Nhà cung cấp</th><th class="n">Đơn giá</th><th class="n">Chênh</th><th>Điều kiện giao</th><th>Kỳ · loại nguồn</th><th>Nguồn</th><th></th></tr></thead><tbody>`+
+ list.map(r=>{const x=R[r.key];let ch='<span class="pill m">–</span>';if(r.status!=='Hiệu lực')ch='<span class="pill m">Đã thay thế</span>';else if(x&&x.n>1){const p=(r.price/x.min-1)*100;ch=`<span class="pill ${p>=20?'r':p>=5?'y':'g'}">${p<.05?'Thấp nhất':'+'+vn(p,1)+'%'}</span>`}
+  return `<tr><td><b>${esc(r.code)}</b><small>${esc(r.key)}</small></td><td>${esc(r.name)}<small>${esc(r.spec)}</small></td><td>${esc(r.unit)}</td><td>${esc(r.ncc)}</td><td class="n"><b>${vn(r.price)}</b></td><td class="n">${ch}</td><td>${esc(r.cond)}</td><td>${esc(r.period)}<small>${esc(r.kind)}</small></td><td>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener" title="${esc(r.src)}">Mở nguồn</a>`:'<span class="note">Chưa có</span>'}</td><td><button class="rowbtn" data-e="${r.id}" title="Sửa"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></td></tr>`}).join('')+'</tbody>';
+ $('#bankCount').textContent=`Hiển thị ${list.length}/${D.rows.length} dòng.`;
+ $$('#tBank [data-e]').forEach(b=>b.onclick=()=>editRow(b.dataset.e))}
+function grpOptions(){const gs=[...new Set(D.rows.map(r=>r.grp))].sort();const v=$('#fGrp').value;$('#fGrp').innerHTML='<option value="">Mọi nhóm vật tư</option>'+gs.map(g=>`<option ${g===v?'selected':''}>${esc(g)}</option>`).join('')}
+const FIELDS=[['code','Mã vật tư'],['key','Mã so sánh (cùng quy cách)'],['grp','Nhóm'],['name','Tên vật tư'],['spec','Quy cách kỹ thuật'],['unit','Đơn vị tính'],['ncc','Nhà cung cấp'],['price','Đơn giá chưa VAT (đồng)'],['cond','Điều kiện giao hàng'],['period','Kỳ giá (tháng/năm)'],['kind','Loại nguồn'],['status','Trạng thái'],['src','Tên nguồn / số chứng từ'],['url','Link nguồn']];
+function editRow(id){const r=id?D.rows.find(x=>x.id===id):{code:'',key:'',grp:'',name:'',spec:'',unit:'',ncc:'',price:'',cond:'',period:'',kind:'Báo giá',status:'Hiệu lực',src:'',url:''};
+ $('#dlgT').textContent=id?'Sửa dòng giá '+r.code:'Thêm dòng giá';
+ $('#dlgB').innerHTML='<div class="form">'+FIELDS.map(([k,l])=>k==='kind'?`<label>${l}<select data-f="kind">${['Công bố giá Sở XD','Công bố điều chỉnh','Bình quân công bố','Báo giá','Hợp đồng','Quyết toán'].map(o=>`<option ${o===r.kind?'selected':''}>${o}</option>`).join('')}</select></label>`:k==='status'?`<label>${l}<select data-f="status">${['Hiệu lực','Đã thay thế'].map(o=>`<option ${o===r.status?'selected':''}>${o}</option>`).join('')}</select></label>`:`<label>${l}<input data-f="${k}" value="${esc(k==='price'&&r.price?vn(r.price):r[k])}"></label>`).join('')+'</div>';
+ $('#dlgF').innerHTML=(id?'<button class="warn" id="dDel">Xóa dòng</button>':'')+'<button id="dCancel">Hủy</button><button class="pri" id="dOk">Lưu</button>';
+ $('#dCancel').onclick=()=>$('#dlg').close();
+ if(id)$('#dDel').onclick=()=>{if($('#dDel').dataset.c){D.rows=D.rows.filter(x=>x.id!==id);log('Xóa dòng '+r.code);$('#dlg').close();all();toast('Đã xóa')}else{$('#dDel').dataset.c=1;$('#dDel').textContent='Bấm lần nữa để xóa'}};
+ $('#dOk').onclick=()=>{const o={};$$('#dlgB [data-f]').forEach(i=>o[i.dataset.f]=i.value.trim());o.price=num(o.price);
+  if(!o.code||!o.name||!(o.price>0)){toast('Cần có mã, tên và đơn giá hợp lệ');return}
+  if(!o.key)o.key=o.code.replace(/-[^-]+$/,'');
+  if(id){const old=r.price;Object.assign(r,o);log(`Sửa ${r.code}${old!==o.price?`: giá ${vn(old)} → ${vn(o.price)}`:''}`)}else{o.id='r'+Date.now();D.rows.push(o);log('Thêm dòng '+o.code+' giá '+vn(o.price))}
+  $('#dlg').close();all();toast('Đã lưu')};
+ $('#dlg').showModal()}
+
+// ===== kiểm tra giá chào
+function judge(key,p){const x=ranges()[key];if(!x)return{t:'Không có dữ liệu',c:'m'};const lo=(p/x.min-1)*100,hi=(p/x.max-1)*100;
+ if(p<x.min*.9)return{t:'Thấp bất thường',c:'r',d:`thấp hơn giá thấp nhất ${vn(-lo,1)}%`,x};
+ if(p<x.min)return{t:'Thấp hơn dải',c:'y',d:`thấp hơn giá thấp nhất ${vn(-lo,1)}%`,x};
+ if(p<=x.max)return{t:'Trong dải',c:'g',d:`cao hơn giá thấp nhất ${vn(lo,1)}%`,x};
+ return{t:hi>=10?'Vượt dải cao':'Vượt dải',c:hi>=10?'r':'y',d:`cao hơn giá cao nhất ${vn(hi,1)}%`,x}}
+function keyOptions(){const R=ranges();const ks=Object.keys(R).sort();$('#cKey').innerHTML=ks.map(k=>`<option value="${k}">${k} – ${esc(R[k].name)} (${esc(R[k].unit)})</option>`).join('')}
+function renderCheck(){const k=$('#cKey').value,p=num($('#cPrice').value);if(!k||!(p>0)){$('#cRes').innerHTML='<p class="note">Nhập giá để xem kết quả.</p>';return}
+ const j=judge(k,p);$('#cRes').innerHTML=`<span class="pill ${j.c}" style="font-size:14px">${j.t}</span> <span>${j.d||''}</span>${j.x?`<p class="note">Dải giá hiện có: ${vn(j.x.min)} – ${vn(j.x.max)} đồng/${esc(j.x.unit)} (${j.x.n} dòng hiệu lực). Thành tiền chênh so với giá thấp nhất cho mỗi 1.000 ${esc(j.x.unit)}: ${vn((p-j.x.min)*1000)} đồng.</p>`:''}`}
+function renderBatch(){const R=ranges();const lines=$('#cBatch').value.split('\n').map(s=>s.trim()).filter(Boolean);
+ $('#tBatch').innerHTML='<thead><tr><th>Mã</th><th class="n">Giá chào</th><th class="n">Dải giá</th><th>Kết luận</th></tr></thead><tbody>'+lines.map(l=>{const [k,v]=l.split(/[;\t]/).map(s=>s.trim());const p=num(v);const key=Object.keys(R).find(x=>fold(x)===fold(k));if(!key||!(p>0))return `<tr><td>${esc(k)}</td><td class="n">${esc(v||'')}</td><td colspan="2"><span class="pill m">${key?'Giá không hợp lệ':'Chưa có mã này trong ngân hàng giá'}</span></td></tr>`;const j=judge(key,p);return `<tr><td><b>${key}</b><small>${esc(R[key].name)}</small></td><td class="n">${vn(p)}</td><td class="n">${vn(j.x.min)} – ${vn(j.x.max)}</td><td><span class="pill ${j.c}">${j.t}</span><small>${j.d}</small></td></tr>`}).join('')+'</tbody>'}
+
+// ===== cảnh báo
+function renderAlert(){$('#thR').value=D.thR;$('#thY').value=D.thY;
+ const ex=[...new Set(D.idx.flatMap(g=>(g.extra||[]).map(e=>e.lab)))];
+ $('#tIdx').innerHTML=`<thead><tr><th>Nhóm vật tư</th><th class="n">T7/2026</th><th class="n">T8/2026</th><th class="n">T9/2026</th><th class="n">Q3/2026</th>${ex.map(e=>`<th class="n">${esc(e)}</th>`).join('')}<th class="n">Ngưỡng vàng</th><th class="n">Ngưỡng đỏ</th><th>Mức</th></tr></thead><tbody>`+
+ D.idx.map((g,i)=>{const L=latest(g),l=lvlIdx(g,L.v);return `<tr><td><b>${esc(g.name)}</b></td><td class="n">${vn(g.t7,2)}</td><td class="n">${vn(g.t8,2)}</td><td class="n">${vn(g.t9,2)}</td><td class="n"><b>${vn(g.q3,2)}</b></td>${ex.map(e=>{const f=(g.extra||[]).find(x=>x.lab===e);return `<td class="n">${f?vn(f.v,2):'–'}</td>`}).join('')}<td class="n"><input data-th="${i}" data-k="thY" type="number" value="${g.thY}" style="width:70px"></td><td class="n"><input data-th="${i}" data-k="thR" type="number" value="${g.thR}" style="width:70px"></td><td><span class="pill ${l}">${l==='r'?'Đỏ':l==='y'?'Vàng':'Bình thường'}</span></td></tr>`}).join('')+
+ `</tbody><tfoot><tr><td colspan="${8+ex.length}"><button id="bAddM"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Thêm chỉ số tháng mới</button></td></tr></tfoot>`;
+ $$('[data-th]').forEach(inp=>inp.onchange=()=>{const g=D.idx[inp.dataset.th];g[inp.dataset.k]=dec(inp.value);log(`Đổi ${inp.dataset.k==='thR'?'ngưỡng đỏ':'ngưỡng vàng'} nhóm ${g.name} = ${inp.value}`);all()});
+ $('#bAddM').onclick=addMonth;
+ $('#idxSrc2').innerHTML=`Nguồn chỉ số: <a href="${SEED.idxsrc.u}" target="_blank" rel="noopener">${esc(SEED.idxsrc.l)}</a>. Chỉ số công trình nhà ở quý III/2026: ${vn(SEED.nhao,2)}.`;
+ const opts=[['Công trình nhà ở',SEED.nhao],...D.idx.map(g=>[g.name,latest(g).v])];
+ $('#bgI1').innerHTML=opts.map(([n,v])=>`<option value="${n}" ${n===D.budget.i1?'selected':''}>${esc(n)} – ${vn(v,2)}</option>`).join('');
+ $('#bgBase').value=vn(D.budget.base);$('#bgI0').value=D.budget.i0;calcBudget();
+ const ch=[];D.rows.filter(r=>r.status==='Đã thay thế').forEach(o=>{const n=D.rows.find(r=>r.status==='Hiệu lực'&&r.key===o.key&&r.ncc===o.ncc);if(n){const p=(n.price/o.price-1)*100;ch.push(`<div class="box ${p>=10?'y':''}"><b>${esc(n.name)}</b> – ${esc(n.ncc)}<br>${vn(o.price)} → <b>${vn(n.price)}</b> đồng/${esc(n.unit)} <span class="pill ${p>=10?'r':p>=5?'y':'g'}">${p>=0?'+':''}${vn(p,1)}%</span><br><span class="note">${esc(n.cond)} · <a href="${esc(n.url)}" target="_blank" rel="noopener">nguồn</a></span></div>`)}});
+ $('#chg').innerHTML=ch.join('')||'<p class="note">Chưa có cặp giá trước – sau.</p>'}
+function calcBudget(){const b=num($('#bgBase').value),i0=dec($('#bgI0').value),n=$('#bgI1').value;const v=n==='Công trình nhà ở'?SEED.nhao:latest(D.idx.find(g=>g.name===n)).v;
+ D.budget={base:b,i0,i1:n};save();if(!(b>0&&i0>0)){$('#bgRes').textContent='–';return}const r=b*v/i0;$('#bgRes').textContent=vn(Math.round(r))+' đồng';$('#bgDiff').textContent=`Tăng ${vn(Math.round(r-b))} đồng (${vn((v/i0-1)*100,2)}%) theo chỉ số ${n} ${vn(v,2)}.`}
+function addMonth(){$('#dlgT').textContent='Thêm chỉ số tháng mới';
+ $('#dlgB').innerHTML=`<div class="form"><label>Tên kỳ (VD: T10/2026)<input id="mLab"></label></div><p class="note">Nhập chỉ số từng nhóm theo quyết định công bố của Sở Xây dựng; bỏ trống nhóm chưa có.</p><div class="form">${D.idx.map((g,i)=>`<label>${esc(g.name)}<input data-m="${i}" inputmode="decimal"></label>`).join('')}</div>`;
+ $('#dlgF').innerHTML='<button id="dCancel">Hủy</button><button class="pri" id="dOk">Lưu</button>';$('#dCancel').onclick=()=>$('#dlg').close();
+ $('#dOk').onclick=()=>{const lab=$('#mLab').value.trim();if(!lab){toast('Cần tên kỳ');return}let n=0;$$('[data-m]').forEach(i=>{const v=dec(i.value);if(v>0){const g=D.idx[i.dataset.m];g.extra=(g.extra||[]).filter(e=>e.lab!==lab);g.extra.push({lab,v});n++}});log(`Thêm chỉ số ${lab} cho ${n} nhóm`);$('#dlg').close();all();toast('Đã thêm chỉ số '+lab)};$('#dlg').showModal()}
+
+// ===== nhà cung cấp
+const CRIT=[['Chất lượng vật tư, hồ sơ thí nghiệm',30],['Tiến độ giao hàng',25],['Giá và điều khoản thanh toán',20],['Hồ sơ pháp lý, chứng chỉ',15],['An toàn, môi trường',10]];
+function syncNcc(){D.rows.forEach(r=>{if(/bình quân/i.test(r.ncc))return;D.ncc[r.ncc]??={name:r.ncc,status:'Đang xét',score:null,crit:null,evalAt:null,note:''}})}
+function renderNcc(){syncNcc();const q=fold($('#qN').value),st=$('#fNst').value;
+ const list=Object.values(D.ncc).filter(n=>(!st||n.status===st)&&(!q||fold(n.name).includes(q)));
+ $('#tNcc').innerHTML='<thead><tr><th>Nhà cung cấp</th><th>Nhóm hàng</th><th class="n">Số dòng giá</th><th>Trạng thái</th><th class="n">Điểm</th><th>Đánh giá lần cuối</th><th></th></tr></thead><tbody>'+
+ list.map(n=>{const rs=D.rows.filter(r=>r.ncc===n.name);const sc=n.score==null?'<span class="pill m">Chưa đánh giá</span>':`<span class="pill ${n.score>=80?'g':n.score>=60?'y':'r'}">${vn(n.score,0)} · ${n.score>=80?'A':n.score>=60?'B':'C'}</span>`;
+  return `<tr><td><b>${esc(n.name)}</b>${n.note?`<small>${esc(n.note)}</small>`:''}</td><td>${esc([...new Set(rs.map(r=>r.grp))].join(', '))}</td><td class="n">${rs.length}</td><td><span class="pill ${n.status==='ASL'||n.status==='Chiến lược'?'g':n.status==='BSL'?'r':'b'}">${n.status}</span></td><td class="n">${sc}</td><td>${n.evalAt||'–'}</td><td><button data-s="${esc(n.name)}">Chấm điểm</button></td></tr>`}).join('')+'</tbody>';
+ $$('#tNcc [data-s]').forEach(b=>b.onclick=()=>scoreNcc(b.dataset.s));
+ const R=x=>x==null?'–':vn(x,1)+'%';
+ $('#tCt').innerHTML='<thead><tr><th>Nhà thầu</th><th class="n">Doanh thu (tỷ đồng)</th><th class="n">Biên lãi gộp</th><th class="n">Biên lãi ròng</th><th class="n">Phải thu / tổng tài sản</th><th class="n">Giá trị hợp đồng còn lại (tỷ đồng)</th><th>Nguồn</th></tr></thead><tbody>'+
+ SEED.ct.map(c=>{const gm=c.gm!=null?c.gm:(c.gp/c.rev*100);return `<tr><td><b>${esc(c.name)}</b></td><td class="n">${vn(c.rev,1)}</td><td class="n">${R(gm)}</td><td class="n">${R(c.np/c.rev*100)}</td><td class="n">${R(c.rec/c.ta*100)}</td><td class="n">${c.backlog?vn(c.backlog):'–'}</td><td><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.srcl)}</a></td></tr>`}).join('')+'</tbody>'}
+function scoreNcc(name){const n=D.ncc[name];const cr=n.crit||CRIT.map(()=>'');
+ $('#dlgT').textContent='Chấm điểm: '+name;
+ $('#dlgB').innerHTML=`<p class="note">Mỗi tiêu chí chấm 1–5 theo dữ liệu thật (biên bản nghiệm thu vật liệu, NCR, nhật ký giao hàng). Điểm = tổng (điểm ÷ 5 × trọng số). A ≥ 80, B 60–79, C dưới 60.</p>`+
+ CRIT.map(([c,w],i)=>`<div class="score"><span>${c}</span><span class="note">${w}%</span><select data-c="${i}"><option value="">–</option>${[1,2,3,4,5].map(v=>`<option ${String(cr[i])===String(v)?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')+
+ `<div class="form" style="margin-top:10px"><label>Trạng thái<select id="nSt">${['Đang xét','ASL','Chiến lược','BSL'].map(o=>`<option ${o===n.status?'selected':''}>${o}</option>`).join('')}</select></label><label>Ghi chú, căn cứ<input id="nNote" value="${esc(n.note)}"></label></div><div class="res" id="nRes" style="margin-top:10px"></div>`;
+ const calc=()=>{const v=$$('[data-c]').map(s=>s.value);if(v.some(x=>!x)){$('#nRes').textContent='Chấm đủ 5 tiêu chí để có điểm';$('#nRes').style.fontSize='14px';return null}const s=v.reduce((a,x,i)=>a+x/5*CRIT[i][1],0);$('#nRes').style.fontSize='';$('#nRes').textContent=`${vn(s,0)} điểm · hạng ${s>=80?'A – đề xuất ASL':s>=60?'B – theo dõi':'C – xem xét đưa vào BSL'}`;return s};
+ $$('[data-c]').forEach(s=>s.onchange=calc);calc();
+ $('#dlgF').innerHTML='<button id="dCancel">Hủy</button><button class="pri" id="dOk">Lưu đánh giá</button>';$('#dCancel').onclick=()=>$('#dlg').close();
+ $('#dOk').onclick=()=>{const s=calc();n.crit=$$('[data-c]').map(x=>x.value);n.status=$('#nSt').value;n.note=$('#nNote').value.trim();if(s!=null){n.score=s;n.evalAt=new Date().toLocaleDateString('vi-VN')}log(`Đánh giá ${name}: ${s!=null?vn(s,0)+' điểm, ':''}trạng thái ${n.status}`);$('#dlg').close();all();toast('Đã lưu đánh giá')};$('#dlg').showModal()}
+
+// ===== cập nhật
+const PROMPT=`Bạn là trợ lý trích dữ liệu giá vật liệu xây dựng. Đọc file đính kèm (công bố giá hoặc báo giá) và trả về MỘT bảng văn bản, mỗi dòng một vật tư, các cột ngăn bằng dấu chấm phẩy (;), theo đúng thứ tự:
+Mã;Mã so sánh;Nhóm;Tên;Quy cách;ĐVT;Nhà cung cấp;Đơn giá;Điều kiện giao;Kỳ giá;Loại nguồn;Nguồn;Link
+
+Quy tắc:
+1. Chỉ chép số có trong file, không tự tính, không làm tròn, không đoán.
+2. Đơn giá là giá CHƯA VAT, đơn vị đồng, viết đủ số (VD 1.592.593). Nếu file chỉ có giá đã gồm VAT thì ghi rõ "đã gồm VAT" ở cột Điều kiện giao.
+3. Mã so sánh: cùng loại và cùng quy cách thì cùng mã (VD BT-M300, XM-PCB40, TH-D10).
+4. Kỳ giá dạng MM/YYYY. Loại nguồn chọn một trong: Công bố giá Sở XD, Báo giá, Hợp đồng, Quyết toán.
+5. Cột Nguồn ghi số văn bản và trang; cột Link để trống nếu không có.
+6. Dòng nào chữ trong file không đọc rõ thì bỏ qua và liệt kê riêng ở cuối, mở đầu bằng "CHƯA ĐỌC RÕ:".`;
+function renderUpd(){$('#aiPrompt').value=PROMPT;
+ $('#log').innerHTML=D.log.map(l=>`<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:13px"><span class="note">${esc(l.t)}</span><br>${esc(l.m)}</div>`).join('');
+ $('#road').innerHTML=[['v1.0 · hiện tại','Ngân hàng giá có nguồn, dải giá, kiểm tra giá chào, chỉ số và ngưỡng cảnh báo, chấm điểm nhà cung cấp, nhập/xuất Excel, nhật ký.'],['v1.1','Nhập công bố giá tháng mới của Sở XD TP.HCM và các tỉnh có dự án; so giá cùng mã qua nhiều kỳ, vẽ đường xu hướng.'],['v1.2','Nhận đơn giá hợp đồng, quyết toán nội bộ làm loại nguồn ưu tiên; gắn mã vật tư với danh mục khối lượng từ mô hình BIM.'],['v2.0 · đề xuất','Chạy trên hạ tầng và công cụ AI của tập đoàn, phân quyền người lập giá và người duyệt, nối hệ thống quản trị doanh nghiệp. Thực hiện theo quy chế và lộ trình số hóa của Novaland.']].map(([a,b])=>`<div><b>${a}</b><br><span class="note" style="font-size:13px">${b}</span></div>`).join('');
+ const used=new Set(D.rows.map(r=>r.url).concat(SEED.ct.map(c=>c.url),[SEED.idxsrc.u]));
+ $('#srcList').innerHTML=Object.values(SEED.src).filter(s=>used.has(s.u)).map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.l)}</a></li>`).join('')}
+function pasteRows(){const lines=$('#paste').value.split('\n').map(s=>s.trim()).filter(s=>s&&!/^m[aã];/i.test(s)&&!/^CHƯA ĐỌC RÕ/i.test(s));let ok=0,bad=[];
+ lines.forEach((l,i)=>{const c=l.split(';').map(s=>s.trim());if(c.length<8){bad.push(`Dòng ${i+1}: thiếu cột`);return}const [code,key,grp,name,spec,unit,ncc,price,cond,period,kind,src,url]=c;const p=num(price);if(!code||!name||!(p>0)){bad.push(`Dòng ${i+1}: thiếu mã, tên hoặc giá`);return}
+  D.rows.push({id:'r'+Date.now()+i,code,key:key||code.replace(/-[^-]+$/,''),grp:grp||'Khác',name,spec:spec||'',unit:unit||'',ncc:ncc||'',price:p,cond:cond||'',period:period||'',kind:kind||'Báo giá',status:'Hiệu lực',src:src||'',url:url||''});ok++});
+ if(ok)log(`Dán bảng giá: thêm ${ok} dòng`);$('#pasteRes').innerHTML=`Đã thêm ${ok} dòng.${bad.length?'<br>Bỏ qua: '+bad.map(esc).join('; '):''}`;all()}
+
+// ===== Excel
+const XCOLS=[['code','Mã'],['key','Mã so sánh'],['grp','Nhóm'],['name','Tên'],['spec','Quy cách'],['unit','ĐVT'],['ncc','Nhà cung cấp'],['price','Đơn giá chưa VAT (đồng)'],['cond','Điều kiện giao'],['period','Kỳ giá'],['kind','Loại nguồn'],['status','Trạng thái'],['src','Nguồn'],['url','Link']];
+function exportX(){if(!window.XLSX){toast('Chưa tải được thư viện Excel, kiểm tra mạng');return}const wb=XLSX.utils.book_new();
+ const ws=XLSX.utils.aoa_to_sheet([XCOLS.map(c=>c[1]),...D.rows.map(r=>XCOLS.map(([k])=>r[k]??''))]);ws['!cols']=XCOLS.map(([k])=>({wch:k==='name'||k==='ncc'||k==='src'?34:k==='url'?40:14}));XLSX.utils.book_append_sheet(wb,ws,'Ngan hang gia');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Nhóm','T7/2026','T8/2026','T9/2026','Q3/2026','Ngưỡng vàng','Ngưỡng đỏ'],...D.idx.map(g=>[g.name,g.t7,g.t8,g.t9,g.q3,g.thY,g.thR])]),'Chi so');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Nhà cung cấp','Trạng thái','Điểm','Đánh giá lần cuối','Ghi chú'],...Object.values(D.ncc).map(n=>[n.name,n.status,n.score??'',n.evalAt??'',n.note])]),'Nha cung cap');
+ XLSX.writeFile(wb,'Ngan_hang_gia_'+new Date().toISOString().slice(0,10)+'.xlsx');log('Xuất Excel')}
+function importX(f){if(!window.XLSX){toast('Chưa tải được thư viện Excel');return}const rd=new FileReader();rd.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];const a=XLSX.utils.sheet_to_json(ws,{defval:''});let ok=0;
+ a.forEach((o,i)=>{const r={id:'x'+Date.now()+i};XCOLS.forEach(([k,l])=>r[k]=String(o[l]??'').trim());r.price=num(o[XCOLS[7][1]]);if(!r.code||!(r.price>0))return;r.key=r.key||r.code.replace(/-[^-]+$/,'');r.status=r.status||'Hiệu lực';const ex=D.rows.find(x=>x.code===r.code&&x.ncc===r.ncc&&x.period===r.period);if(ex)Object.assign(ex,r,{id:ex.id});else D.rows.push(r);ok++});
+ log(`Nhập Excel ${f.name}: ${ok} dòng`);all();toast(`Đã nhập ${ok} dòng`)}catch(err){toast('File không đọc được')}};rd.readAsArrayBuffer(f)}
+
+function all(){save();grpOptions();renderHome();renderBank();keyOptions();renderCheck();renderBatch();renderAlert();renderNcc();renderUpd()}
+
+// ===== khởi động
+load();tabs();$('#ver').textContent='Bản '+VERSION;$('#ver2').textContent=VERSION;
+['#q','#fGrp','#fSt'].forEach(s=>$(s).addEventListener('input',renderBank));
+['#qN','#fNst'].forEach(s=>$(s).addEventListener('input',renderNcc));
+$('#cKey').onchange=renderCheck;$('#cPrice').oninput=renderCheck;$('#bBatch').onclick=renderBatch;
+$('#bAdd').onclick=()=>editRow(null);
+['#bgBase','#bgI0','#bgI1'].forEach(s=>$(s).addEventListener('input',calcBudget));
+$('#bThApply').onclick=()=>{D.thR=dec($('#thR').value);D.thY=dec($('#thY').value);D.idx.forEach(g=>{g.thR=D.thR;g.thY=D.thY});log(`Áp ngưỡng chung: vàng ${D.thY}, đỏ ${D.thR}`);all();toast('Đã áp ngưỡng')};
+$('#bCopy').onclick=()=>{const t=$('#aiPrompt');(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Đã chép lệnh')).catch(()=>{t.select();toast('Đã chọn sẵn, bấm Ctrl+C để chép')})};
+$('#bPaste').onclick=pasteRows;
+$('#bExp').onclick=exportX;$('#bImp').onclick=()=>$('#fImp').click();$('#fImp').onchange=e=>{if(e.target.files[0])importX(e.target.files[0]);e.target.value=''};
+$('#bBackup').onclick=()=>{const b=new Blob([JSON.stringify(D,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Sao_luu_ngan_hang_gia.json';a.click();log('Sao lưu JSON')};
+$('#bRestoreF').onclick=()=>$('#fJson').click();$('#fJson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o.rows)throw 0;D=o;log('Khôi phục từ '+f.name);all();toast('Đã khôi phục')}catch(_){toast('File sao lưu không hợp lệ')}});e.target.value=''};
+$('#bReset').onclick=()=>{const b=$('#bReset');if(b.dataset.c){D=fresh();all();toast('Đã về dữ liệu gốc');b.dataset.c='';b.textContent='Về dữ liệu gốc'}else{b.dataset.c=1;b.textContent='Bấm lần nữa: xóa dữ liệu đã nhập'}};
+$('#bTheme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem(KEY+'_theme',r.dataset.theme)}catch(e){}};
+try{const t=localStorage.getItem(KEY+'_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+all();
+let start=(location.hash||'').slice(1);if(!TABS.some(t=>t[0]===start)){try{start=localStorage.getItem(KEY+'_tab')||'home'}catch(e){start='home'}}
+show(TABS.some(t=>t[0]===start)?start:'home');
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(TABS.some(t=>t[0]===k))show(k)});
+</script>
+</body>
+</html>
